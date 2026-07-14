@@ -80,6 +80,18 @@ RETURNS void AS $$
   UPDATE users SET bio_count = bio_count + 1 WHERE id = user_id;
 $$ LANGUAGE sql;
 
+-- Row-Level Security
+-- The backend only ever connects with the service role key (which bypasses
+-- RLS), and no client app talks to Supabase directly — so enabling RLS with
+-- no policies simply blocks the anon/authenticated keys from touching these
+-- tables, with no impact on the app.
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE bios ENABLE ROW LEVEL SECURITY;
+ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE icebreakers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE error_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE settings ENABLE ROW LEVEL SECURITY;
+
 -- Indexes
 CREATE INDEX IF NOT EXISTS bios_user_id_idx ON bios(user_id);
 CREATE INDEX IF NOT EXISTS bios_created_at_idx ON bios(created_at DESC);
